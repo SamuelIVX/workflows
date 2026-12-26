@@ -1,0 +1,23 @@
+# Read-only validate-renovate checks. Consumers retain events and cancellation policy.
+name: Validate Renovate Configuration
+on:
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Install Renovate
+              run: npm i -g renovate@44.16.1
+
+            - name: Validate config (strict)
+              run: renovate-config-validator .github/renovate.json --strict --no-global

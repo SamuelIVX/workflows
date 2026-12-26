@@ -1,0 +1,36 @@
+# Read-only diff-coverage checks. Consumers retain events and cancellation policy.
+name: Diff Coverage
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Diff Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: SamuelIVX/workflows/actions/setup-node@d6cc11370b61cc2e24c81a666cac144d4b03e025 # v1.0.2
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Run Tests with Coverage
+        run: npx vitest run --coverage --coverage.reporter=json-summary --coverage.reporter=text
+
+      - name: Enforce Coverage on New Files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NEW_FILE_COVERAGE: "80"
+        run: node scripts/check-diff-coverage.mjs
