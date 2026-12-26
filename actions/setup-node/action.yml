@@ -1,0 +1,16 @@
+# Configure node and the project's dependency tool.
+name: Prepare node
+description: Set up the runtime and dependencies from the caller checkout
+inputs:
+  version:
+    description: Required node version
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      with:
+        node-version: ${{ inputs.version }}
+        cache: npm
+    - shell: bash
+      run: npm ci

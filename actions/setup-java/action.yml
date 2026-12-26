@@ -1,0 +1,15 @@
+# Configure java and the project's dependency tool.
+name: Prepare java
+description: Set up the runtime and dependencies from the caller checkout
+inputs:
+  version:
+    description: Required java version
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      with:
+        java-version: ${{ inputs.version }}
+        distribution: temurin
+    - uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5 # v4
