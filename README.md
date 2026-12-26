@@ -1,0 +1,46 @@
+# Shared GitHub Actions
+
+Use a release SHA and a version comment for every external reference.
+The library provides reusable jobs, composite setup actions and caller
+templates. The caller owns trigger selection, permissions and deployments.
+See the [contract](docs/specs/active/ci/01-library.md).
+
+## Installation
+
+Use a trusted local checkout of this project. Keep a private JSON mapping
+of approved repository names to numeric IDs outside consumer repositories.
+Review the repository's origin, authorship, required checks, existing workflows
+and deployment dependencies before enrolling it. Select a clean feature
+branch based on the latest default branch. From the consumer root, run
+
+```sh
+python3 "$LIB/scripts/workflows.py" plan --inventory "$INVENTORY" --repo "$REPO" --version "$VERSION"
+python3 "$LIB/scripts/workflows.py" install --inventory "$INVENTORY" --repo "$REPO" --version "$VERSION" --apply
+```
+
+Supply a published vX.Y.Z release. Optional --stack values are java-gradle
+(Temurin 25), python-django (Python 3.13, requirements.txt) and node-ci
+(Node 22 with npm ci, typecheck, lint, test and build scripts). Compare
+these assumptions against the actual project. Keep custom triggers local.
+Templates use GitHub's template format with an extra release placeholder.
+Only the installer resolves that placeholder on personal accounts.
+
+Audit and plan print managed diffs. Verify and drift also fail on drift.
+Update and rollback change existing managed pins to the specified release
+with --apply. Review custom callers separately. To remove initial adoption,
+revert its merge in a reviewed PR. The CLI never pushes or merges.
+Enable one GitHub Actions updater per repository. Confirm hosted job names
+and check failures before retiring previous checks.
+
+## Development
+
+Run actionlint, ruby actions/validate/pins.rb, ruby tests/test_pins.rb,
+python3 -m unittest discover -s tests and gitleaks git --redact.
+Test setup action changes at a published commit before updating workflow
+references. Avoid self-referential release pins. Do not move published tags.
+Review permission changes manually. Do not pass credentials to untrusted jobs.
+Use full-history and current-tree scans before releasing. Use narrowly
+reviewed historical fingerprints for confirmed synthetic fixtures only.
+
+Dependency review preserves the existing high-severity and license policy.
+Review compound SPDX expressions manually because upstream deny-list matching may miss them.

@@ -1,0 +1,14 @@
+# Shared verification managed by SamuelIVX/workflows
+name: java-gradle
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: SamuelIVX/workflows/.github/workflows/java-gradle.yml@__PIN__
+    with:
+      version: '25'

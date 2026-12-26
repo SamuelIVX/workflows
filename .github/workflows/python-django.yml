@@ -1,0 +1,23 @@
+# Shared python-django job. The caller owns event selection.
+name: python-django
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: SamuelIVX/workflows/actions/setup-python@e6e28b684f8a503775f5653699e34a65003fa327 # v1.0.0
+        with:
+          version: ${{ inputs.version }}
+      - run: python manage.py check
+      - run: python manage.py test

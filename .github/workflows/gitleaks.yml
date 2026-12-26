@@ -1,0 +1,35 @@
+# Shared gitleaks job. The caller owns event selection.
+name: gitleaks
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan changes or full history
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scan.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scan.tar.gz' | sha256sum -c -
+          tar -xzf scan.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          range=HEAD
+          if [[ "$EVENT" == pull_request && -n "$BASE" && -n "$HEAD" ]]; then
+            if git rev-list -1 "$BASE..$HEAD" | grep -q .; then
+              range="$BASE..$HEAD"
+            fi
+          fi
+          "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--diff-merges=combined $range" .
+          "$RUNNER_TEMP/gitleaks" dir --redact .

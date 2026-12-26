@@ -1,0 +1,7 @@
+# Maintain action pins, including composite setup dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/actions/setup-java", "/actions/setup-python", "/actions/setup-node"]
+    schedule:
+      interval: weekly

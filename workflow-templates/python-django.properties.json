@@ -1,0 +1,4 @@
+{
+  "name": "python-django",
+  "description": "Install through the shared CI installer to resolve immutable release pins."
+}
