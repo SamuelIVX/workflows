@@ -72,3 +72,12 @@ the PR head. Both pass the actual base and head SHAs to the project scripts.
 Link checking stays advisory. validate-renovate.yml checks the repository
 configuration at .github/renovate.json in strict mode without a global config.
 These jobs need only read access to repository contents.
+
+## Stryker
+
+Use `actions/stryker` after a full-history checkout and npm ci on Node 24+
+with StrykerJS 10. Keep the project thresholds and ordered production globs
+in stryker.config.mjs. The action tests entire changed files on pull requests,
+including additions and rename destinations. Deleted files and excluded paths
+have no targets. Scheduled and manual runs exercise the full configured scope.
+Keep report upload in the caller. Use a read-only job without secrets.

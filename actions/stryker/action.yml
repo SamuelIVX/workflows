@@ -1,0 +1,10 @@
+name: Run Stryker
+description: Mutate changed production files on pull requests and the complete project on other events
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      run: node "$GITHUB_ACTION_PATH/run.mjs"
