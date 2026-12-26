@@ -13,3 +13,8 @@ and update only recognized files. Rollback restores the previous approved
 release or reverts the adoption commit. Verify with disposable Git fixtures,
 negative pin and scanning cases, hosted checks and independent consumer PRs.
 Deployment and credential management remain outside the installer.
+
+The Stryker composite intersects the PR merge-base diff with the caller's
+ordered mutation globs. An empty intersection succeeds with a diagnostic.
+Invalid commits and failed Git commands must fail the job. All other events
+run the complete suite. The consumer controls the score threshold and schedule.
