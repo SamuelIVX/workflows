@@ -61,3 +61,14 @@ Keep privileged steps in the consumer. Do not inherit secrets. Do not run
 untrusted PR code in jobs with deployment credentials or write permissions.
 Check badges and links, review summaries and inline threads. Verify deployments
 on an approved event without printing credentials or publishing a test release.
+
+## Web quality jobs
+
+Call diff-coverage.yml and new-code-standards.yml on pull requests with the
+project's Node version as a string input named `version`. Both need a root
+npm lockfile. The coverage job runs Vitest and scripts/check-diff-coverage.mjs
+with an 80% new-file threshold. Standards runs scripts/check-new-code.mjs on
+the PR head. Both pass the actual base and head SHAs to the project scripts.
+Link checking stays advisory. validate-renovate.yml checks the repository
+configuration at .github/renovate.json in strict mode without a global config.
+These jobs need only read access to repository contents.
