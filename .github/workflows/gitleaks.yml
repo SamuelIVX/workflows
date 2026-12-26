@@ -26,10 +26,28 @@ jobs:
           tar -xzf scan.tar.gz gitleaks
           cd "$GITHUB_WORKSPACE"
           range=HEAD
-          if [[ "$EVENT" == pull_request && -n "$BASE" && -n "$HEAD" ]]; then
-            if git rev-list -1 "$BASE..$HEAD" | grep -q .; then
+          policy_ref=HEAD
+          if [[ "$EVENT" == pull_request ]]; then
+            : "${BASE:?Missing PR base}" "${HEAD:?Missing PR head}"
+            policy_ref="$BASE"
+            if [[ -n "$(git rev-list -1 "$BASE..$HEAD")" ]]; then
               range="$BASE..$HEAD"
             fi
           fi
-          "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--diff-merges=combined $range" .
-          "$RUNNER_TEMP/gitleaks" dir --redact .
+
+          # No proposed policy, inline suppression or checkout-relative extension
+          # may weaken the mandatory scan. Only reviewed fingerprints apply.
+          policy=$(mktemp -d "$RUNNER_TEMP/policy.XXXXXXXX")
+          printf '[extend]\nuseDefault = true\n' > "$policy/config.toml"
+          touch "$policy/.gitleaksignore"
+          if git cat-file -e "$policy_ref:.gitleaksignore" 2>/dev/null; then
+            git show "$policy_ref:.gitleaksignore" > "$policy/.gitleaksignore"
+          fi
+          # Gitleaks also reads a source-local ignore file even with an explicit path.
+          # This dedicated job owns a disposable checkout.
+          if [[ -e .gitleaksignore || -L .gitleaksignore ]]; then
+            mv .gitleaksignore "$policy/proposed-ignore"
+          fi
+          flags=(--redact --ignore-gitleaks-allow --config "$policy/config.toml" --gitleaks-ignore-path "$policy/.gitleaksignore")
+          "$RUNNER_TEMP/gitleaks" git "${flags[@]}" --log-opts="--diff-merges=combined $range" .
+          "$RUNNER_TEMP/gitleaks" dir "${flags[@]}" .

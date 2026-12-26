@@ -44,3 +44,20 @@ reviewed historical fingerprints for confirmed synthetic fixtures only.
 
 Dependency review preserves the existing high-severity and license policy.
 Review compound SPDX expressions manually because upstream deny-list matching may miss them.
+
+## Security review before adoption
+
+The baseline uses built-in Gitleaks rules and ignores inline suppressions. PR
+exceptions come from the base commit. Push and scheduled jobs use the committed
+fingerprints at HEAD. Keep stricter project-specific scans alongside this job.
+Review changes to callers and exceptions as security-sensitive. A PR can edit
+its own caller, so the check alone cannot enforce review of that caller.
+
+Record and compare triggers, jobs, commands, runtime versions, thresholds,
+artifacts, required check names and app IDs before and after adoption. Also
+compare each deployment's event guards, environment approvals, credential
+references, OIDC claims and token permissions. Stop on an unexplained change.
+Keep privileged steps in the consumer. Do not inherit secrets. Do not run
+untrusted PR code in jobs with deployment credentials or write permissions.
+Check badges and links, review summaries and inline threads. Verify deployments
+on an approved event without printing credentials or publishing a test release.
