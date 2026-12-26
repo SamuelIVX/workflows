@@ -30,7 +30,12 @@ jobs:
           if [[ "$EVENT" == pull_request ]]; then
             : "${BASE:?Missing PR base}" "${HEAD:?Missing PR head}"
             policy_ref="$BASE"
-            if [[ -n "$(git rev-list -1 "$BASE..$HEAD")" ]]; then
+            if ! git rev-parse --verify --quiet "$policy_ref^{commit}" >/dev/null; then
+              echo 'Missing pull request base commit for scanner policy' >&2
+              exit 1
+            fi
+            changes=$(git rev-list -1 "$BASE..$HEAD")
+            if [[ -n "$changes" ]]; then
               range="$BASE..$HEAD"
             fi
           fi

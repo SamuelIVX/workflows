@@ -5,7 +5,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 scan="$work/scan.sh"
 ruby -ryaml -e 'puts YAML.safe_load(File.read(".github/workflows/gitleaks.yml")).fetch("jobs").fetch("check").fetch("steps").last.fetch("run").split(%q{cd "$GITHUB_WORKSPACE"}).fetch(1)' > "$scan"
-cd "$work"
+mkdir "$work/checkout"
+cd "$work/checkout"
 git init -q -b main
 git config user.name Test
 git config user.email test@example.invalid
@@ -27,7 +28,7 @@ gitleaks git --redact --log-opts="--diff-merges=combined HEAD" .
 
 # Exercise the actual reusable workflow body after the verified tool download.
 git checkout -q main
-export RUNNER_TEMP="$work/tools" GITHUB_WORKSPACE="$work" EVENT=pull_request BASE="$base"
+export RUNNER_TEMP="$work/tools" GITHUB_WORKSPACE="$PWD" EVENT=pull_request BASE="$base"
 mkdir "$RUNNER_TEMP"
 ln -s "$(command -v gitleaks)" "$RUNNER_TEMP/gitleaks"
 printf '[extend]\nuseDefault = true\ndisabledRules = ["github-pat", "generic-api-key"]\n' > .gitleaks.toml
@@ -38,7 +39,7 @@ expect_finding() {
   local result=0
   bash -eo pipefail "$scan" > "$RUNNER_TEMP/log" 2>&1 || result=$?
   test "$result" = 1
-  grep -q 'leaks found' "$RUNNER_TEMP/log"
+  grep -Eq 'leaks found: [1-9][0-9]*' "$RUNNER_TEMP/log"
 }
 export HEAD
 HEAD=$(git rev-parse HEAD)
