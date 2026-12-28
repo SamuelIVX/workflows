@@ -81,3 +81,14 @@ in stryker.config.mjs. The action tests entire changed files on pull requests,
 including additions and rename destinations. Deleted files and excluded paths
 have no targets. Scheduled and manual runs exercise the full configured scope.
 Keep report upload in the caller. Use a read-only job without secrets.
+
+### PR size labels
+
+Call `.github/workflows/pr-size.yml` from `pull_request` with only
+`pull-requests: write`. Restrict the caller to same-repository branches and
+exclude Dependabot. No checkout or inherited secrets are needed. GitHub may
+suppress runs on conflicting PRs. Treat labels as advisory.
+
+The workflow counts additions plus deletions across the whole PR. The lower
+bounds for XS, S, M, L and XL are 0, 20, 100, 400 and 1,000 lines. Only these
+five size labels are managed. Large changes emit a warning.
