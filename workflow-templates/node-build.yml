@@ -1,0 +1,14 @@
+# Shared verification managed by SamuelIVX/workflows
+name: node-build
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    uses: SamuelIVX/workflows/.github/workflows/node-build.yml@__PIN__
