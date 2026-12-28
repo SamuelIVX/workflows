@@ -22,6 +22,21 @@ Supply a published vX.Y.Z release. Optional --stack values are java-gradle
 (Temurin 25), python-django (Python 3.13, requirements.txt) and node-ci
 (Node 22 with npm ci, typecheck, lint, test and build scripts). Compare
 these assumptions against the actual project. Keep custom triggers local.
+
+Additional opt-in stacks require a release containing these templates.
+Detection is a hint only. Choose one profile with `--stack` after checking its requirements.
+The Python profiles install no third-party dependencies. The shell check assumes Bash.
+
+| Stack | Requirements and behavior |
+|---|---|
+| `node-test` | Node 24, npm ci and npm test |
+| `node-build` | Node 24, npm ci and npm run build |
+| `python-unittest` | Python 3.13 standard library tests under tests/ |
+| `python-compile` | Python 3.13 syntax check of tracked Python files |
+| `java-maven` | Temurin 21 and ./mvnw --batch-mode verify |
+| `shell-syntax` | Bash syntax check of tracked .sh files |
+| `docs-links` | Advisory Markdown and HTML link report |
+
 Templates use GitHub's template format with an extra release placeholder.
 Only the installer resolves that placeholder on personal accounts.
 

@@ -7,6 +7,16 @@ import subprocess
 from pathlib import Path
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "workflow-templates"
+STACKS = {
+    "java-gradle": "gradlew", "node-ci": "package-lock.json", "python-django": "manage.py",
+    "node-test": "package-lock.json",
+    "node-build": "package-lock.json",
+    "python-unittest": "tests",
+    "python-compile": "pyproject.toml",
+    "java-maven": "mvnw",
+    "shell-syntax": "*.sh",
+    "docs-links": "*.md",
+}
 PIN = re.compile(r"(?<=\.yml@)[a-f0-9]{40} # v\d+\.\d+\.\d+")
 
 
@@ -48,7 +58,7 @@ def main() -> None:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--inventory", required=True, type=Path)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--stack", choices=["node-ci", "java-gradle", "python-django"])
+    parser.add_argument("--stack", choices=sorted(STACKS))
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     name = args.repo
@@ -82,9 +92,8 @@ def main() -> None:
     if folder.is_symlink() or folder.parent.is_symlink():
         parser.error("Unsafe workflow directory")
     profiles = ["baseline"]
-    for profile, marker in (("java-gradle", "gradlew"), ("node-ci", "package-lock.json"),
-                            ("python-django", "manage.py")):
-        if Path(marker).is_file():
+    for profile, marker in STACKS.items():
+        if any(Path.cwd().glob(marker)):
             print("Detected", profile)
         if (folder / f"shared-{profile}.yml").exists() or args.stack == profile:
             profiles.append(profile)
