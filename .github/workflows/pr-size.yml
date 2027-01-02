@@ -1,0 +1,49 @@
+# Advisory labels for same-repository changes. No checkout or inherited secrets.
+name: PR Size Label
+on:
+  workflow_call:
+permissions:
+  pull-requests: write
+jobs:
+  size:
+    name: Label PR Size
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      github.triggering_actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency:
+      group: size-label-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Reconcile the size label from current PR totals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          pr=$(gh api "$repo/pulls/$NUMBER")
+          lines=$(jq -er '(.additions | numbers) + (.deletions | numbers) | select(. >= 0 and floor == .)' <<<"$pr")
+          if (( lines >= 1000 )); then size=XL
+          elif (( lines >= 400 )); then size=L
+          elif (( lines >= 100 )); then size=M
+          elif (( lines >= 20 )); then size=S
+          else size=XS
+          fi
+          echo "$lines changed lines, size/$size"
+          labels="$repo/issues/$NUMBER/labels"
+          if ! jq -e --arg name "size/$size" 'any(.labels[]; .name == $name)' <<<"$pr" >/dev/null; then
+            gh api "$labels" -f "labels[]=size/$size" --silent
+          fi
+          for old in XS S M L XL; do
+            if [[ "$old" != "$size" ]] && jq -e --arg name "size/$old" 'any(.labels[]; .name == $name)' <<<"$pr" >/dev/null; then
+              gh api --method DELETE "$labels/size%2F$old" --silent
+            fi
+          done
+          if (( lines >= 400 )); then
+            echo "::warning::Large PR. Consider splitting independent changes."
+          fi
