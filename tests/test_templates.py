@@ -5,11 +5,12 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.workflows import TEMPLATES, render
+from scripts.workflows import STACKS, TEMPLATES, render
 
 
 class TemplatesTest(unittest.TestCase):
     def test_all(self):
+        self.assertEqual(set(STACKS) | {"baseline"}, {p.stem for p in TEMPLATES.glob("*.yml")})
         with tempfile.TemporaryDirectory() as tmp:
             for template in TEMPLATES.glob("*.yml"):
                 metadata = json.loads(template.with_suffix(".properties.json").read_text())
