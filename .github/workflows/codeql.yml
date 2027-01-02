@@ -23,6 +23,6 @@ jobs:
           languages: ${{ inputs.language }}
           build-mode: none
           queries: security-extended,security-and-quality
-      - uses: github/codeql-action/analyze@24c7eb380a2dc368f2d129e4c65e51d172983a1e # v4
+      - uses: github/codeql-action/analyze@43823006c2d6e078f030f23b810e689de02a1268 # v4
         with:
           category: '/language:${{ inputs.language }}'
