@@ -52,5 +52,17 @@ esac
             path = consumer / ".github/workflows/shared-baseline.yml"
             self.assertIn(sha, path.read_text())
             run(*command, "verify", *flags)
+            run("git", "add", str(path))
+            run("git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                "commit", "-m", "baseline")
+            from scripts.workflows import STACKS
+            for stack in STACKS:
+                run(*command, "install", *flags, "--stack", stack, "--apply")
+                caller = path.with_name(f"shared-{stack}.yml")
+                self.assertIn(sha, caller.read_text())
+                run(*command, "verify", *flags)
+                caller.write_text("# custom")
+                self.assertNotEqual(run(*command, "drift", *flags, check=False).returncode, 0)
+                caller.unlink()
             path.write_text("# custom")
             self.assertNotEqual(run(*command, "drift", *flags, check=False).returncode, 0)

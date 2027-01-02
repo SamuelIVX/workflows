@@ -1,0 +1,4 @@
+{
+  "name": "node-test",
+  "description": "Node 24, npm ci and npm test. Install with the shared CI installer."
+}
