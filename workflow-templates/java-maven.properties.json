@@ -1,0 +1,4 @@
+{
+  "name": "java-maven",
+  "description": "Temurin 21 and ./mvnw --batch-mode verify. Install with the shared CI installer."
+}

@@ -1,0 +1,4 @@
+{
+  "name": "python-unittest",
+  "description": "Python 3.13 standard library tests under tests/. Install with the shared CI installer."
+}

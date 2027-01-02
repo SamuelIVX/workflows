@@ -1,0 +1,4 @@
+{
+  "name": "python-compile",
+  "description": "Python 3.13 syntax check of tracked Python files. Install with the shared CI installer."
+}
