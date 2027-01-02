@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: SamuelIVX/workflows/actions/setup-python@e6e28b684f8a503775f5653699e34a65003fa327 # v1.0.0
+      - uses: SamuelIVX/workflows/actions/setup-python@1773994fe354f1ac215a9e12c7d59903b9d26195 # v1.3.0
         with:
           version: ${{ inputs.version }}
       - run: python manage.py check
