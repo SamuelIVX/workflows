@@ -1,0 +1,4 @@
+{
+  "name": "shell-syntax",
+  "description": "Bash syntax check of tracked .sh files. Install with the shared CI installer."
+}

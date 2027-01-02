@@ -1,0 +1,4 @@
+{
+  "name": "node-build",
+  "description": "Node 24, npm ci and npm run build. Install with the shared CI installer."
+}
